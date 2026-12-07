@@ -1,0 +1,66 @@
+# Blueprint de Render para HomeFix
+# Documentación: https://render.com/docs/blueprint-spec
+#
+# 1. Conecta este repo a Render
+# 2. Crea un servicio Postgres desde el dashboard (o usa el de abajo si tu plan lo permite)
+# 3. Configura las variables de entorno (SMTP, JWT_SECRET_KEY, etc.)
+# 4. Ajusta las URLs de CORS y VITE_API_URL cuando tengas las URLs definitivas
+
+services:
+  # ---------- Backend (FastAPI) ----------
+  - type: web
+    name: homefix-backend
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: homefix-db
+          property: connectionString
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: JWT_ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "60"
+      - key: BACKEND_CORS_ORIGINS
+        # Sustituye por la URL real de tu frontend cuando la tengas
+        value: '["https://homefix-frontend.onrender.com","http://localhost:5173"]'
+      - key: FRONTEND_URL
+        value: https://homefix-frontend.onrender.com
+      - key: VERIFICATION_TOKEN_EXPIRE_MINUTES
+        value: "15"
+      # SendGrid SMTP (completa SMTP_PASSWORD y EMAIL_FROM en el dashboard de Render)
+      - key: SMTP_HOST
+        value: smtp.sendgrid.net
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        value: apikey
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: EMAIL_FROM_NAME
+        value: HomeFix
+
+  # ---------- Frontend (React/Vite estático) ----------
+  - type: web
+    name: homefix-frontend
+    runtime: docker
+    rootDir: frontend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    envVars:
+      - key: VITE_API_URL
+        # URL del backend + /api/v1
+        value: https://homefix-backend.onrender.com/api/v1
+
+databases:
+  - name: homefix-db
+    plan: free
+    databaseName: homefix_db
+    user: homefix
