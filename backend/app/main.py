@@ -15,7 +15,7 @@ from app.models.contratacion import EstadoContratacion
 from app.models.calificacion import NumeroEstrella
 from app.models.postulacion_turno import EstadoPostulacion
 
-from app.routers import auth, usuarios, empresas, postulaciones
+from app.routers import auth, usuarios, empresas, postulaciones, admin
 
 # Se importan todos los modelos para que SQLAlchemy pueda resolver los
 # relationship() que se referencian por nombre de clase (ej. "Certificado").
@@ -32,6 +32,10 @@ from app.models import (  # noqa: F401
     contratacion,
     calificacion,
     verificacion_pendiente,
+    admin_audit_log,
+    login_attempt,
+    reporte,
+    categoria_oficio,
 )
 
 app = FastAPI(title="HomeFix API", version="1.0.0", openapi_url="/api/v1/openapi.json")
@@ -64,6 +68,7 @@ def ensure_database_schema():
     try:
         Base.metadata.create_all(bind=engine)
         _ensure_enum_values()
+        _ensure_optional_columns()
         print("[startup] Esquema de base de datos verificado/creado.")
     except Exception as e:
         # No bloquear el arranque; el endpoint /health/db mostrara el error.
@@ -99,6 +104,21 @@ def _ensure_enum_values() -> None:
                 )
 
 
+def _ensure_optional_columns() -> None:
+    """Ajustes idempotentes para DB existentes (create_all no agrega columnas)."""
+    if not settings.DATABASE_URL.startswith("postgresql"):
+        return
+    stmts = [
+        "ALTER TABLE usuario ADD COLUMN IF NOT EXISTS verificado BOOLEAN NOT NULL DEFAULT FALSE",
+    ]
+    with engine.begin() as conn:
+        for stmt in stmts:
+            try:
+                conn.exec_driver_sql(stmt)
+            except Exception:
+                pass
+
+
 @app.get("/", tags=["Sistema"])
 def root():
     return {"message": "HomeFix API funcionando correctamente"}
@@ -132,3 +152,4 @@ app.include_router(auth.router, prefix="/api/v1")
 app.include_router(usuarios.router, prefix="/api/v1")
 app.include_router(empresas.router, prefix="/api/v1")
 app.include_router(postulaciones.router, prefix="/api/v1")
+app.include_router(admin.router, prefix="/api/v1")

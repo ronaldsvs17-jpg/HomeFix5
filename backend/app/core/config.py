@@ -53,6 +53,21 @@ class Settings(BaseSettings):
     # de datos nueva). No modifica tablas existentes.
     AUTO_CREATE_TABLES: bool = True
 
+    # -- Admin / seguridad --
+    ADMIN_LOGIN_MAX_ATTEMPTS: int = 5
+    ADMIN_LOGIN_WINDOW_MINUTES: int = 15
+    ADMIN_LOGIN_BLOCK_MINUTES: int = 15
+    # Bootstrap del primer admin (solo script, no hardcodeado)
+    INITIAL_ADMIN_EMAIL: str | None = None
+    INITIAL_ADMIN_PASSWORD: str | None = None
+    INITIAL_ADMIN_NOMBRE: str = "Admin"
+    INITIAL_ADMIN_APELLIDO: str = "HomeFix"
+    INITIAL_ADMIN_TIPO_DOCUMENTO: str = "CC"
+    INITIAL_ADMIN_NUMERO_DOCUMENTO: str = "0000000000"
+    INITIAL_ADMIN_TELEFONO: str = "0000000000"
+    INITIAL_ADMIN_FECHA_NACIMIENTO: str = "1990-01-01"
+    INITIAL_ADMIN_SEXO: str = "OTRO"
+
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env",
         env_file_encoding="utf-8",

@@ -130,7 +130,13 @@ class AuthService:
         if not usuario or not verify_password(data.password, usuario.password_hash):
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Correo o contraseña incorrectos",
+                detail="Correo o contrase?a incorrectos",
+            )
+        # Los administradores deben usar el acceso propio /admin/login.
+        if usuario.rol_usuario == RolUsuario.ADMINISTRADOR:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Usa el acceso de administrador.",
             )
 
         token = create_access_token(

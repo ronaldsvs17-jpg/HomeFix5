@@ -4,6 +4,8 @@ import { useAuth } from "../context/AuthContext";
 import { useJobs } from "../context/JobsContext";
 import { useTheme } from "../context/ThemeContext";
 import { isAvailable } from "../utils/jobUi";
+import Footer from "./Footer";
+import CookieBanner from "./CookieBanner";
 
 export default function Layout({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth();
@@ -95,6 +97,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         </header>
 
         <main className="main">{children}</main>
+        <Footer />
       </div>
 
       <nav className="mobile-nav" aria-label="Navegación principal móvil">
@@ -102,6 +105,8 @@ export default function Layout({ children }: { children: ReactNode }) {
         {item("/ofertas", "ti-briefcase", isEmployer ? "Mis ofertas" : "Ofertas", offersCount)}
         {item("/perfil", "ti-user-circle", "Perfil")}
       </nav>
+
+      <CookieBanner />
     </div>
   );
 }

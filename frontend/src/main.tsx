@@ -10,11 +10,19 @@ import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
 import Profile from "./pages/Profile";
 import Offers from "./pages/Offers";
+import LegalTerms from "./pages/LegalTerms";
+import LegalPrivacy from "./pages/LegalPrivacy";
+import LegalCookies from "./pages/LegalCookies";
+import Admin from "./pages/Admin";
 
 function App() {
   return (
     <Routes>
       <Route path="/acceso" element={<Auth />} />
+      <Route path="/terminos" element={<LegalTerms />} />
+      <Route path="/privacidad" element={<LegalPrivacy />} />
+      <Route path="/cookies" element={<LegalCookies />} />
+      <Route path="/admin" element={<Admin />} />
       <Route path="/" element={<Navigate to="/acceso" replace />} />
 
       <Route path="/inicio" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />

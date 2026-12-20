@@ -1,7 +1,7 @@
 """Modelo ORM: usuario (tabla ya existente en baseDB.sql)."""
 import enum
 
-from sqlalchemy import Column, BigInteger, String, Date, DateTime, Enum as SqlEnum
+from sqlalchemy import Column, BigInteger, String, Date, DateTime, Boolean, Enum as SqlEnum, text
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
@@ -58,6 +58,7 @@ class Usuario(Base):
     rol_usuario = Column(SqlEnum(RolUsuario, name="rol_usuario_enum", values_callable=lambda enum_cls: [e.value for e in enum_cls]), nullable=False)
     fecha_creacion = Column(DateTime(timezone=True), server_default=func.now())
     fecha_actualizacion = Column(DateTime(timezone=True), server_default=func.now())
+    verificado = Column(Boolean, nullable=False, default=False, server_default=text("false"))
 
     certificados = relationship("Certificado", back_populates="usuario", cascade="all, delete-orphan")
     empresas = relationship("Empresa", back_populates="usuario", cascade="all, delete-orphan")

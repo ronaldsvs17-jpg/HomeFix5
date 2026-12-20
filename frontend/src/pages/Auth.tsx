@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import type { Role } from "../types/User";
+import Footer from "../components/Footer";
+import CookieBanner from "../components/CookieBanner";
 
 const empty = {
   nombre: "",
@@ -685,7 +687,7 @@ export default function Auth() {
               </button>
 
               <p className="terms">
-                Al registrarte aceptas los términos de servicio y la política de privacidad.
+                Al registrarte aceptas los <Link to="/terminos">Términos y condiciones</Link> y la <Link to="/privacidad">Política de privacidad</Link>.
               </p>
 
             </form>
@@ -698,6 +700,8 @@ export default function Auth() {
         </section>
 
       </div>
+      <Footer />
+      <CookieBanner />
     </div>
   );
 }
